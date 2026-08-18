@@ -1,6 +1,14 @@
-inherits = "catppuccin_mocha"
+inherits = "adwaita-dark"
 
-# 主编辑区背景透明
+# 主编辑区透明
 "ui.background" = {}
-# 分屏窗口间隔区域也透明
+# 选择器分割线透明
+"ui.background.separator" = {}
+# 选中内容高亮
+"ui.text.focus" = { bg = "blue_5" }
+# 分屏间隔透明
 "ui.window" = {}
+# 主光标行
+"ui.cursorline.primary" = { bg = "libadwaita_dark_alt" }
+# 副光标行
+"ui.cursorline.secondary" = { bg = "dark_4" }

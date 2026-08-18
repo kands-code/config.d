@@ -127,7 +127,7 @@ _arguments "${_arguments_options[@]}" : \
 ;;
 (help)
 _arguments "${_arguments_options[@]}" : \
-":: :_mdbook__help_commands" \
+":: :_mdbook__subcmd__help_commands" \
 "*::: :->help" \
 && ret=0
 
@@ -192,23 +192,23 @@ _mdbook_commands() {
     )
     _describe -t commands 'mdbook commands' commands "$@"
 }
-(( $+functions[_mdbook__build_commands] )) ||
-_mdbook__build_commands() {
+(( $+functions[_mdbook__subcmd__build_commands] )) ||
+_mdbook__subcmd__build_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook build commands' commands "$@"
 }
-(( $+functions[_mdbook__clean_commands] )) ||
-_mdbook__clean_commands() {
+(( $+functions[_mdbook__subcmd__clean_commands] )) ||
+_mdbook__subcmd__clean_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook clean commands' commands "$@"
 }
-(( $+functions[_mdbook__completions_commands] )) ||
-_mdbook__completions_commands() {
+(( $+functions[_mdbook__subcmd__completions_commands] )) ||
+_mdbook__subcmd__completions_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook completions commands' commands "$@"
 }
-(( $+functions[_mdbook__help_commands] )) ||
-_mdbook__help_commands() {
+(( $+functions[_mdbook__subcmd__help_commands] )) ||
+_mdbook__subcmd__help_commands() {
     local commands; commands=(
 'init:Creates the boilerplate structure and files for a new book' \
 'build:Builds a book from its markdown files' \
@@ -221,63 +221,63 @@ _mdbook__help_commands() {
     )
     _describe -t commands 'mdbook help commands' commands "$@"
 }
-(( $+functions[_mdbook__help__build_commands] )) ||
-_mdbook__help__build_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__build_commands] )) ||
+_mdbook__subcmd__help__subcmd__build_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help build commands' commands "$@"
 }
-(( $+functions[_mdbook__help__clean_commands] )) ||
-_mdbook__help__clean_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__clean_commands] )) ||
+_mdbook__subcmd__help__subcmd__clean_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help clean commands' commands "$@"
 }
-(( $+functions[_mdbook__help__completions_commands] )) ||
-_mdbook__help__completions_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__completions_commands] )) ||
+_mdbook__subcmd__help__subcmd__completions_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help completions commands' commands "$@"
 }
-(( $+functions[_mdbook__help__help_commands] )) ||
-_mdbook__help__help_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__help_commands] )) ||
+_mdbook__subcmd__help__subcmd__help_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help help commands' commands "$@"
 }
-(( $+functions[_mdbook__help__init_commands] )) ||
-_mdbook__help__init_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__init_commands] )) ||
+_mdbook__subcmd__help__subcmd__init_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help init commands' commands "$@"
 }
-(( $+functions[_mdbook__help__serve_commands] )) ||
-_mdbook__help__serve_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__serve_commands] )) ||
+_mdbook__subcmd__help__subcmd__serve_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help serve commands' commands "$@"
 }
-(( $+functions[_mdbook__help__test_commands] )) ||
-_mdbook__help__test_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__test_commands] )) ||
+_mdbook__subcmd__help__subcmd__test_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help test commands' commands "$@"
 }
-(( $+functions[_mdbook__help__watch_commands] )) ||
-_mdbook__help__watch_commands() {
+(( $+functions[_mdbook__subcmd__help__subcmd__watch_commands] )) ||
+_mdbook__subcmd__help__subcmd__watch_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook help watch commands' commands "$@"
 }
-(( $+functions[_mdbook__init_commands] )) ||
-_mdbook__init_commands() {
+(( $+functions[_mdbook__subcmd__init_commands] )) ||
+_mdbook__subcmd__init_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook init commands' commands "$@"
 }
-(( $+functions[_mdbook__serve_commands] )) ||
-_mdbook__serve_commands() {
+(( $+functions[_mdbook__subcmd__serve_commands] )) ||
+_mdbook__subcmd__serve_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook serve commands' commands "$@"
 }
-(( $+functions[_mdbook__test_commands] )) ||
-_mdbook__test_commands() {
+(( $+functions[_mdbook__subcmd__test_commands] )) ||
+_mdbook__subcmd__test_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook test commands' commands "$@"
 }
-(( $+functions[_mdbook__watch_commands] )) ||
-_mdbook__watch_commands() {
+(( $+functions[_mdbook__subcmd__watch_commands] )) ||
+_mdbook__subcmd__watch_commands() {
     local commands; commands=()
     _describe -t commands 'mdbook watch commands' commands "$@"
 }

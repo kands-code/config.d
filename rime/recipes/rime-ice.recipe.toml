@@ -1,0 +1,9 @@
+[recipe]
+id = "rime-ice"
+name = "雾凇拼音"
+source = "iDvel/rime-ice"
+
+[install]
+source = ["*.yaml", "*.txt", "cn_dicts/**", "en_dicts/**"]
+assets = ["opencc/**", "lua/**"]
+exclude = ["recipe.yaml", "squirrel.yaml", "weasel.yaml", "README*.md", "LICENSE*"]

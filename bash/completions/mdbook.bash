@@ -17,52 +17,52 @@ _mdbook() {
                 cmd="mdbook"
                 ;;
             mdbook,build)
-                cmd="mdbook__build"
+                cmd="mdbook__subcmd__build"
                 ;;
             mdbook,clean)
-                cmd="mdbook__clean"
+                cmd="mdbook__subcmd__clean"
                 ;;
             mdbook,completions)
-                cmd="mdbook__completions"
+                cmd="mdbook__subcmd__completions"
                 ;;
             mdbook,help)
-                cmd="mdbook__help"
+                cmd="mdbook__subcmd__help"
                 ;;
             mdbook,init)
-                cmd="mdbook__init"
+                cmd="mdbook__subcmd__init"
                 ;;
             mdbook,serve)
-                cmd="mdbook__serve"
+                cmd="mdbook__subcmd__serve"
                 ;;
             mdbook,test)
-                cmd="mdbook__test"
+                cmd="mdbook__subcmd__test"
                 ;;
             mdbook,watch)
-                cmd="mdbook__watch"
+                cmd="mdbook__subcmd__watch"
                 ;;
-            mdbook__help,build)
-                cmd="mdbook__help__build"
+            mdbook__subcmd__help,build)
+                cmd="mdbook__subcmd__help__subcmd__build"
                 ;;
-            mdbook__help,clean)
-                cmd="mdbook__help__clean"
+            mdbook__subcmd__help,clean)
+                cmd="mdbook__subcmd__help__subcmd__clean"
                 ;;
-            mdbook__help,completions)
-                cmd="mdbook__help__completions"
+            mdbook__subcmd__help,completions)
+                cmd="mdbook__subcmd__help__subcmd__completions"
                 ;;
-            mdbook__help,help)
-                cmd="mdbook__help__help"
+            mdbook__subcmd__help,help)
+                cmd="mdbook__subcmd__help__subcmd__help"
                 ;;
-            mdbook__help,init)
-                cmd="mdbook__help__init"
+            mdbook__subcmd__help,init)
+                cmd="mdbook__subcmd__help__subcmd__init"
                 ;;
-            mdbook__help,serve)
-                cmd="mdbook__help__serve"
+            mdbook__subcmd__help,serve)
+                cmd="mdbook__subcmd__help__subcmd__serve"
                 ;;
-            mdbook__help,test)
-                cmd="mdbook__help__test"
+            mdbook__subcmd__help,test)
+                cmd="mdbook__subcmd__help__subcmd__test"
                 ;;
-            mdbook__help,watch)
-                cmd="mdbook__help__watch"
+            mdbook__subcmd__help,watch)
+                cmd="mdbook__subcmd__help__subcmd__watch"
                 ;;
             *)
                 ;;
@@ -84,8 +84,8 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__build)
-            opts="-d -o -h -V --dest-dir --open --help --version [dir]"
+        mdbook__subcmd__build)
+            opts="-d -o -h -V --dest-dir --open --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -106,8 +106,8 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__clean)
-            opts="-d -h -V --dest-dir --help --version [dir]"
+        mdbook__subcmd__clean)
+            opts="-d -h -V --dest-dir --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -128,7 +128,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__completions)
+        mdbook__subcmd__completions)
             opts="-h -V --help --version bash elvish fish powershell zsh"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -142,7 +142,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help)
+        mdbook__subcmd__help)
             opts="init build test clean completions watch serve help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -156,7 +156,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__build)
+        mdbook__subcmd__help__subcmd__build)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -170,7 +170,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__clean)
+        mdbook__subcmd__help__subcmd__clean)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -184,7 +184,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__completions)
+        mdbook__subcmd__help__subcmd__completions)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -198,7 +198,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__help)
+        mdbook__subcmd__help__subcmd__help)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -212,7 +212,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__init)
+        mdbook__subcmd__help__subcmd__init)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -226,7 +226,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__serve)
+        mdbook__subcmd__help__subcmd__serve)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -240,7 +240,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__test)
+        mdbook__subcmd__help__subcmd__test)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -254,7 +254,7 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__help__watch)
+        mdbook__subcmd__help__subcmd__watch)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -268,8 +268,8 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__init)
-            opts="-h -V --theme --force --title --ignore --help --version [dir]"
+        mdbook__subcmd__init)
+            opts="-h -V --theme --force --title --ignore --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -290,8 +290,8 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__serve)
-            opts="-d -n -p -o -h -V --dest-dir --hostname --port --open --watcher --help --version [dir]"
+        mdbook__subcmd__serve)
+            opts="-d -n -p -o -h -V --dest-dir --hostname --port --open --watcher --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -332,8 +332,8 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__test)
-            opts="-c -L -h -V --chapter --library-path --help --version [dir]"
+        mdbook__subcmd__test)
+            opts="-c -L -h -V --chapter --library-path --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -362,8 +362,8 @@ _mdbook() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mdbook__watch)
-            opts="-d -o -h -V --dest-dir --open --watcher --help --version [dir]"
+        mdbook__subcmd__watch)
+            opts="-d -o -h -V --dest-dir --open --watcher --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0

@@ -1,0 +1,3 @@
+# ibus-rime 候选列表竖排.
+patch:
+  style/horizontal: false

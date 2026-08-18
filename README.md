@@ -1,12 +1,12 @@
 # config.d
 
-Personal configuration files for Linux and macOS.
+Linux 与 macOS 的个人配置文件.
 
-Run commands from this directory, or replace `$PWD` with the actual path.
+以下命令均在本目录执行. 在其他目录执行时, 请将 `$PWD` 替换为仓库的实际路径.
 
 ## bash
 
-Bash configuration for Linux.
+Linux 的 Bash 配置.
 
 ```bash
 ln -sf "$PWD/bash/bashrc" "$HOME/.bashrc"
@@ -17,7 +17,7 @@ ln -sf "$PWD/bash/completions" "$HOME/.local/share/bash/completions"
 
 ## zsh
 
-Zsh configuration, currently tuned for macOS.
+Zsh 配置, 目前在 macOS 上使用.
 
 ```bash
 ln -sf "$PWD/zsh/zshenv" "$HOME/.zshenv"
@@ -26,17 +26,9 @@ ln -sf "$PWD/zsh/zshrc" "$HOME/.config/zsh/.zshrc"
 ln -sf "$PWD/zsh/zfunc" "$HOME/.config/zsh/zfunc"
 ```
 
-## nvim
-
-Neovim configuration using `vim.pack` for plugins.
-
-```bash
-ln -sf "$PWD/nvim" "$HOME/.config/nvim"
-```
-
 ## helix
 
-Helix editor configuration and themes.
+Helix 编辑器配置与配色.
 
 ```bash
 ln -sf "$PWD/helix" "$HOME/.config/helix"
@@ -44,35 +36,36 @@ ln -sf "$PWD/helix" "$HOME/.config/helix"
 
 ## pip
 
-Python pip and REPL history configuration.
+Python 的 pip 与 REPL 历史记录配置.
 
 ```bash
 ln -sf "$PWD/pip" "$HOME/.config/pip"
 ```
 
+## rime
+
+Rime 输入法配置.
+
+```bash
+"$PWD/rime/install-cli.sh"
+"$PWD/rime/install.sh" macos
+"$PWD/rime/package.sh"
+```
+
+完整安装步骤见 `rime/README.md`.
+
 ## others
 
-Miscellaneous configurations.
+其他配置.
 
 ### mihomo
 
-Mihomo config, LaunchDaemon/plist, and systemd unit. See
-[`others/mihomo/README.md`](others/mihomo/README.md) for setup instructions.
-
-### systemd/user
-
-User systemd units:
-
-- `rclone-onedrive.service` — mount OneDrive via rclone.
-- `pipewire-session-manager.service` — symlink to the system wireplumber unit.
-
-```bash
-ln -sf "$PWD/others/systemd" "$HOME/.config/systemd"
-```
+Mihomo 配置, LaunchDaemon plist 与 systemd 服务单元.
+安装说明见 [`others/mihomo/README.md`](others/mihomo/README.md).
 
 ### git
 
-Git user config. Copy and edit the placeholders before use.
+Git 用户配置. 使用前复制并替换占位符.
 
 ```bash
 mkdir -p "$HOME/.config/git"
@@ -82,7 +75,7 @@ nano "$HOME/.config/git/config"
 
 ### ssh
 
-SSH client config.
+SSH 客户端配置.
 
 ```bash
 mkdir -p "$HOME/.ssh"
@@ -91,7 +84,7 @@ ln -sf "$PWD/others/ssh.conf" "$HOME/.ssh/config"
 
 ### npm
 
-npm user config.
+npm 用户配置.
 
 ```bash
 ln -sf "$PWD/others/npmrc" "$HOME/.config/npmrc"
@@ -99,7 +92,7 @@ ln -sf "$PWD/others/npmrc" "$HOME/.config/npmrc"
 
 ### paru
 
-Paru config.
+Paru 配置.
 
 ```bash
 ln -sf "$PWD/others/paru.conf" "$HOME/.config/paru.conf"
@@ -107,7 +100,7 @@ ln -sf "$PWD/others/paru.conf" "$HOME/.config/paru.conf"
 
 ### fastfetch
 
-Fastfetch display config.
+fastfetch 显示配置.
 
 ```bash
 ln -sf "$PWD/others/fastfetch" "$HOME/.config/fastfetch"
@@ -115,41 +108,43 @@ ln -sf "$PWD/others/fastfetch" "$HOME/.config/fastfetch"
 
 ### fontconfig
 
-Fontconfig replacement list. Install globally with `sudo`.
+fontconfig 字体替换规则. 全局安装需要 `sudo`.
 
 ```bash
-sudo ln -sf "$PWD/others/local.conf" "/etc/fonts/local.conf"
+mkdir -p "$HOME/.config/fontconfig"
+cp "$PWD/others/local.conf" "$HOME/.config/fontconfig/fonts.conf"
+sudo cp "$PWD/others/local.conf" "/etc/fonts/local.conf"
 ```
 
-### NetworkManager / systemd-resolved
+### NetworkManager 与 systemd-resolved
 
-NetworkManager config hands DNS over to `systemd-resolved`.
+NetworkManager 将 DNS 交给 `systemd-resolved`.
 
 ```bash
-sudo ln -sf "$PWD/others/nm.conf" "/etc/NetworkManager/NetworkManager.conf"
+sudo ln -sf "$PWD/others/nm.conf" "/etc/NetworkManager/conf.d/nm.conf"
 ```
 
-Set upstream DNS in `/etc/systemd/resolved.conf`:
+在 `/etc/systemd/resolved.conf` 中设置上游 DNS:
 
 ```ini
 [Resolve]
-DNS=198.18.0.1 223.5.5.5
+DNS=198.18.0.1
+FallbackDNS=223.5.5.5
 ```
 
-`198.18.0.1` is Mihomo's fake-ip DNS and must stay first;
-`223.5.5.5` is the fallback when Mihomo is stopped.
-Multiple DNS servers are supported and tried in order.
+`198.18.0.1` 是 Mihomo 的 fake-ip DNS, 必须放在首位. `223.5.5.5` 在 Mihomo 停止运行时提供备用解析.
 
-Then restart both services:
+重启相关服务:
 
 ```bash
 sudo systemctl restart systemd-resolved
 sudo systemctl restart NetworkManager
+sudo systemctl restart mihomo
 ```
 
 ### tlp
 
-TLP battery threshold config.
+TLP 电池充电阈值配置.
 
 ```bash
 sudo ln -sf "$PWD/others/tlp-bat.conf" "/etc/tlp.d/10-tlp-bat.conf"
@@ -157,7 +152,7 @@ sudo ln -sf "$PWD/others/tlp-bat.conf" "/etc/tlp.d/10-tlp-bat.conf"
 
 ### irbrc
 
-Ruby IRB history config.
+Ruby IRB 历史记录配置.
 
 ```bash
 ln -sf "$PWD/others/irbrc" "$HOME/.config/irbrc"
@@ -165,4 +160,4 @@ ln -sf "$PWD/others/irbrc" "$HOME/.config/irbrc"
 
 ### unused.conf
 
-Unused but possibly useful environment variables. Not installed by default.
+备用环境变量, 默认不安装.

@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-# zsh profile
+# 补全与提示符
 fpath=(
   /opt/homebrew/share/zsh/site-functions
   ~/.config/zsh/zfunc
@@ -19,52 +19,33 @@ prompt walters
 bindkey -e
 alias ww="fastfetch"
 
-# gpg tty
+# GPG 终端
 export GPG_TTY=$(tty)
-# export PATH here because of macOS
+# macOS 的系统默认 PATH 会覆盖 zshenv, 因此在此重新导出
 export PATH="${paths[homebrew]}":"${paths[path]}":"$PATH"
+eval "$(fnm env --use-on-cd --shell zsh)"
 
-# daily update
+# 每日更新
 function dailyup() {
-  # brew
+  # Homebrew
   brew update
   brew upgrade --greedy
   brew autoremove
-  brew cleanup --prune=all
-  # rust
+  # Rust 工具链
   if command -v rustup >/dev/null 2>&1; then
     if rustup update; then
       cargo install --all-features \
         mdbook \
-        hyperfine
+        hyperfine \
+        fnm
       cargo install --features lsp --locked taplo-cli
       cargo install --git https://github.com/Myriad-Dreamin/tinymist --locked tinymist-cli
     fi
   fi
 }
 
-# typst preview
-if command -v tinymist >/dev/null 2>&1; then
-  function typre() {
-    case "$2" in
-    s | slide)
-      previewMode="slide"
-      ;;
-    *)
-      previewMode="document"
-      ;;
-    esac
-    tinymist preview "$1" --data-plane-host=127.0.0.1:23635 \
-      --invert-colors=auto \
-      --partial-rendering=true \
-      --refresh-style=on-save \
-      --preview-mode="$previewMode"
-  }
-fi
-
-# video convert
+# 视频转换
 if command -v ffmpeg >/dev/null 2>&1; then
-  # convert to mp4
   function conv2mp4() {
     local filename="$1"
     local basename="${filename%.*}"
@@ -75,7 +56,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
       -y "$basename".mp4
   }
 
-  # aria2c wrapper
+  # aria2c 包装
   function a2c() {
     if command -v aria2c >/dev/null 2>&1; then
       aria2c --max-connection-per-server=4 \
@@ -85,7 +66,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
     fi
   }
 
-  # yt-dlp wrapper
+  # yt-dlp 包装
   function yd() {
     if command -v yt-dlp >/dev/null 2>&1; then
       local url="$1"
@@ -111,7 +92,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
         --sub-format="vtt" \
         --sub-langs="en-orig,en,en-US,zh-Hans,zh-CN" \
         --embed-subs \
-        --js-runtimes deno \
+        --js-runtimes node \
         --remote-components ejs:github \
         --cookies-from-browser="$browser" \
         "$url" \

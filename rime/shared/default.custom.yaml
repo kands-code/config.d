@@ -1,0 +1,23 @@
+# 全局设置, macOS, Linux 与 Android 共用.
+# 方案层文件由 rime-cli 安装, 本文件只放跨平台适用的个人设置.
+patch:
+  # 方案菜单: 小鹤双拼与カギロイ
+  schema_list:
+    - schema: double_pinyin_flypy
+    - schema: kagiroi
+
+  # 候选项数量
+  menu/page_size: 5
+
+  # 禁用 Caps Lock 切换
+  ascii_composer/good_old_caps_lock: false
+  ascii_composer/switch_key/Caps_Lock: noop
+
+  # 禁用 Shift 单击切换, 避免游戏误触
+  ascii_composer/switch_key/Shift_L: noop
+  ascii_composer/switch_key/Shift_R: noop
+
+  # Ctrl+1 切换中英文, Ctrl+Shift+J 切换方案
+  key_binder/bindings/+:
+    - { when: always, accept: "Control+1", toggle: ascii_mode }
+    - { when: always, accept: "Control+Shift+J", select: .next }

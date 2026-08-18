@@ -1,0 +1,8 @@
+[recipe]
+id = "desktop"
+name = "桌面端完整配置"
+description = "安装雾凇拼音与カギロイ."
+dependencies = [
+  "./rime-ice.recipe.toml",
+  "./kagiroi.recipe.toml",
+]
