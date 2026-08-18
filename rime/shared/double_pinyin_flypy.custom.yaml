@@ -1,0 +1,17 @@
+# 雾凇拼音小鹤双拼的个人补丁
+patch:
+  # 万象 LTS 语法模型
+  grammar:
+    language: wanxiang-lts-zh-hans
+    collocation_max_length: 5
+    collocation_min_length: 2
+    collocation_penalty: -8
+    non_collocation_penalty: -5
+    weak_collocation_penalty: -100
+    rear_penalty: -16
+
+  translator/contextual_suggestions: false
+  translator/max_homophones: 8
+
+  # 输入框显示原始小鹤编码, 不展开全拼.
+  translator/preedit_format: []

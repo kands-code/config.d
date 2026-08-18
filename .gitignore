@@ -1,10 +1,10 @@
-# emacs ignore
+# Emacs
 elpa/
 auto-save-list/
 *~
-# nvim ignore
+# Neovim
 nvim-pack-lock.json
-# helix ignore
+# Helix
 helix/runtime
 
 serviceworkers/
@@ -16,4 +16,5 @@ indexeddb/
 .DS_Store
 .Trash/
 history.*
+/dist/
 

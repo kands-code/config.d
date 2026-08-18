@@ -1,0 +1,62 @@
+name: Rime Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rime-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: rime-latest
+  RELEASE_TITLE: Rime 完整配置
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 打包
+        run: ./rime/package.sh dist
+
+      - name: 更新 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          asset=dist/rime.zip
+          sha=$(sha256sum "$asset" | cut -d' ' -f1)
+          notes=$(cat <<EOF
+          由 GitHub Actions 手动触发构建, 覆盖更新本 release 的产物.
+
+          - 提交: $GITHUB_SHA
+          - 运行: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          - sha256: $sha
+
+          $(sed 's/^/- /' dist/metadata.txt)
+          EOF
+          )
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # release 已存在时仅移动 tag 并覆盖同名产物, 不新建 release.
+            if ! gh api --method PATCH \
+              "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE_TAG" \
+              -f sha="$GITHUB_SHA" -F force=true >/dev/null; then
+              echo "::warning::无法移动 tag $RELEASE_TAG, 本次只更新 release 产物"
+            fi
+            gh release upload "$RELEASE_TAG" "$asset" --clobber
+            gh release edit "$RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes "$notes" \
+              --latest
+          else
+            gh release create "$RELEASE_TAG" "$asset" \
+              --target "$GITHUB_SHA" \
+              --title "$RELEASE_TITLE" \
+              --notes "$notes" \
+              --latest
+          fi

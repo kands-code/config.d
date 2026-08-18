@@ -1,35 +1,37 @@
 #!/usr/bin/env bash
 
-# escape for non-interactive
+# 非交互式 shell 直接退出
 [[ $- != *i* ]] && return
 
-# alias
+# 别名
 alias ls="ls --color=auto"
 alias ww="fastfetch"
 alias hx="helix"
 
-# gpg tty
+# GPG 终端
 export GPG_TTY=$(tty)
+eval "$(fnm env --use-on-cd --shell bash)"
 
-# daily update
+# 每日更新
 function dailyup() {
-  # paru
+  # Arch 软件包
   paru -Syu
   paru -Fy
-  paru -Sc
-  # rust
+  paru -c
+  # Rust 工具链
   if command -v rustup >/dev/null 2>&1; then
     if rustup update; then
       cargo install --all-features \
         mdbook \
-        hyperfine
+        hyperfine \
+        fnm
       cargo install --features lsp --locked taplo-cli
       cargo install --git https://github.com/Myriad-Dreamin/tinymist --locked tinymist-cli
     fi
   fi
 }
 
-# shell prompt
+# 提示符
 function exitstatus() {
   if [[ "$?" == '0' ]]; then
     printf '\033[1;32m[v]\033[0m'
@@ -50,28 +52,8 @@ export PS0='\[\033[0;36m\]Out[\#]:= \[\033[0m\]\n'
 export PS1='[\u@\h \w \A]-\[$(exitstatus)\]-\[$(usersymbol)\]\n\[\033[0;33m\]In[\#]:= \[\033[0m\]'
 export PS2=' ~> '
 
-# typst preview
-if command -v tinymist >/dev/null 2>&1; then
-  function typre() {
-    case "$2" in
-    s | slide)
-      previewMode="slide"
-      ;;
-    *)
-      previewMode="document"
-      ;;
-    esac
-    tinymist preview "$1" --data-plane-host=127.0.0.1:23635 \
-      --invert-colors=auto \
-      --partial-rendering=true \
-      --refresh-style=on-save \
-      --preview-mode="$previewMode"
-  }
-fi
-
-# video convert
+# 视频转换
 if command -v ffmpeg >/dev/null 2>&1; then
-  # convert to mp4
   function conv2mp4() {
     local filename="$1"
     local basename="${filename%.*}"
@@ -80,7 +62,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
       -vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" \
       -y "$basename.mp4"
   }
-  # aria2c wrapper
+  # aria2c 包装
   function a2c() {
     if command -v aria2c >/dev/null 2>&1; then
       aria2c --max-connection-per-server=4 \
@@ -90,7 +72,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
     fi
   }
 
-  # yt-dlp wrapper
+  # yt-dlp 包装
   function yd() {
     if command -v yt-dlp >/dev/null 2>&1; then
       local url="$1"
@@ -115,7 +97,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
         --sub-format="vtt" \
         --sub-langs="en-orig,en,en-US,zh-Hans,zh-CN" \
         --embed-subs \
-        --js-runtimes deno \
+        --js-runtimes node \
         --remote-components ejs:github \
         --cookies-from-browser="$browser" \
         "$url" \

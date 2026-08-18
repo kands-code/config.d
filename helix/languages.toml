@@ -10,62 +10,96 @@ language-servers = ["clangd"]
 formatter = { command = "clang-format" }
 auto-format = true
 
-# 需要单独安装 deno
-[language-server.deno-lsp]
-command = "deno"
-args = ["lsp"]
-environment = { NO_COLOR = "true" }
+# 依赖: typescript
+[language-server.tsc]
+command = "tsc"
+args = ["--lsp", "--stdio"]
 
-[language-server.deno-lsp.config.deno]
-enable = true
-lint = true
+[language-server.tsc.config.typescript]
+format.enabled = false
+inlayHints.enumMemberValues.enabled = true
+inlayHints.functionLikeReturnTypes.enabled = true
+inlayHints.parameterTypes.enabled = true
+inlayHints.parameterNames.enabled = "all"
+inlayHints.propertyDeclarationTypes.enabled = true
+inlayHints.variableTypes.enabled = true
 
-[language-server.deno-lsp.config.deno.suggest.imports]
-autoDiscover = true
+[language-server.tsc.config.javascript]
+format.enabled = false
+inlayHints.enumMemberValues.enabled = true
+inlayHints.functionLikeReturnTypes.enabled = true
+inlayHints.parameterTypes.enabled = true
+inlayHints.parameterNames.enabled = "all"
+inlayHints.propertyDeclarationTypes.enabled = true
+inlayHints.variableTypes.enabled = true
 
-[language-server.deno-lsp.config.deno.suggest.imports.hosts]
-"https://jsr.io" = true
+[language-server.tsc.config.tsx]
+format.enabled = false
+inlayHints.enumMemberValues.enabled = true
+inlayHints.functionLikeReturnTypes.enabled = true
+inlayHints.parameterTypes.enabled = true
+inlayHints.parameterNames.enabled = "all"
+inlayHints.propertyDeclarationTypes.enabled = true
+inlayHints.variableTypes.enabled = true
+
+[language-server.tsc.config.jsx]
+format.enabled = false
+inlayHints.enumMemberValues.enabled = true
+inlayHints.functionLikeReturnTypes.enabled = true
+inlayHints.parameterTypes.enabled = true
+inlayHints.parameterNames.enabled = "all"
+inlayHints.propertyDeclarationTypes.enabled = true
+inlayHints.variableTypes.enabled = true
 
 [[language]]
 name = "javascript"
-language-servers = ["deno-lsp"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=js"] }
+language-servers = ["tsc"]
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.js"] }
 auto-format = true
 
 [[language]]
 name = "jsx"
-language-servers = ["deno-lsp"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=jsx"] }
+language-servers = ["tsc"]
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.jsx"] }
 auto-format = true
 
 [[language]]
 name = "typescript"
-language-servers = ["deno-lsp"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=ts"] }
+language-servers = ["tsc"]
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.ts"] }
 auto-format = true
 
 [[language]]
 name = "tsx"
-language-servers = ["deno-lsp"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=tsx"] }
+language-servers = ["tsc"]
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.tsx"] }
 auto-format = true
 
-# 安装命令
-# deno install -fAg --minimum-dependency-age=0 -n vscode-html-language-server \
-#   "jsr:@qarks/vscode-language-servers/html"
+# 依赖: vscode-html-language-server
+# npm install --global \
+#   https://github.com/kands-code/vscode-language-servers/archive/refs/tags/1.141.0.tar.gz
 [[language]]
 name = "html"
 language-servers = ["vscode-html-language-server"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=html"] }
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.html"] }
 auto-format = true
 
-# 安装命令
-# deno install -fgA --minimum-dependency-age=0 -n vscode-css-language-server \
-#   "jsr:@qarks/vscode-language-servers/css"
 [[language]]
 name = "css"
 language-servers = ["vscode-css-language-server"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=css"] }
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.css"] }
+auto-format = true
+
+[[language]]
+name = "json"
+language-servers = ["vscode-json-language-server"]
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.json"] }
+auto-format = true
+
+[[language]]
+name = "jsonc"
+language-servers = ["vscode-json-language-server"]
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.jsonc"] }
 auto-format = true
 
 [[language]]
@@ -80,7 +114,7 @@ language-servers = ["rust-analyzer"]
 formatter = { command = "rustfmt" }
 auto-format = true
 
-# 需要单独安装 tinymist
+# 依赖: tinymist
 [language-server.tinymist]
 command = "tinymist"
 
@@ -96,49 +130,43 @@ auto-format = true
 
 [[language]]
 name = "markdown"
-formatter = { command = "deno", args = [
-  "fmt",
-  "-",
-  "--ext=md",
-  "--prose-wrap=preserve",
-] }
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.md"] }
 rulers = [97, 129]
 auto-format = true
 
-# 需要使用 deno install -Ag bash-language-server 安装
-# 并且需要安装 shfmt 与 shellcheck
+# 依赖: bash-language-server, shfmt, shellcheck
+[language-server.bash-language-server.config]
+bashIde = { shellcheckArguments = ["--shell=bash"] }
+
 [[language]]
 name = "bash"
 language-servers = ["bash-language-server"]
 formatter = { command = "shfmt", args = ["--indent=2"] }
 auto-format = true
 
-# 需要使用 cargo install --lock --features lsp taplo-cli 来安装
+# 依赖: taplo
+# cargo install --locked --features lsp taplo-cli
 [[language]]
 name = "toml"
 language-servers = ["taplo"]
 formatter = { command = "taplo", args = ["format", "-"] }
 auto-format = true
 
-# 安装命令
-# deno install -fAg --minimum-dependency-age=0 -n vscode-json-language-server \
-#   "jsr:@qarks/vscode-language-servers/json"
-[[language]]
-name = "json"
-language-servers = ["vscode-json-language-server"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=json"] }
-auto-format = true
-
-# 安装命令
-# deno install -fAg --minimum-dependency-age=0 -n vscode-json-language-server \
-#   "jsr:@qarks/vscode-language-servers/json"
-[[language]]
-name = "jsonc"
-language-servers = ["vscode-json-language-server"]
-formatter = { command = "deno", args = ["fmt", "-", "--ext=jsonc"] }
-auto-format = true
-
 [[language]]
 name = "yaml"
-formatter = { command = "deno", args = ["fmt", "-", "--ext=yaml"] }
+formatter = { command = "oxfmt", args = ["--stdin-filepath", "file.yaml"] }
 auto-format = true
+
+# KSL
+[language-server.ksl-lsp]
+command = "ksl"
+args = ["lsp"]
+
+[[language]]
+name = "ksl"
+scope = "source.ksl"
+injection-regex = "ksl"
+file-types = ["ksl"]
+comment-token = "#"
+language-servers = ["ksl-lsp"]
+indent = { tab-width = 2, unit = "  " }
