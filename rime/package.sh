@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# 组装 Android 分发包: rime-ice 全部方案与词库, カギロイ, 万象 LTS 语法模型,
-# 以及 shared/ 中的 patch. カギロイ 使用 build 分支的预编译文件.
+# 组装 Android 分发包: rime-ice 全部方案与词库, カギロイ 预编译文件,
+# 万象 LTS 语法模型, 以及 shared/ 中的 patch 与短语.
 #
 # 用法:
 #   ./package.sh [输出目录]
 #
 # 默认输出到仓库根目录的 dist/, 产物为 rime.zip 与 metadata.txt.
 # 依赖: bash, curl, git, unzip, zip, find.
-# 语法模型缓存在 ${XDG_CACHE_HOME:-$HOME/.cache}/rime-package/.
 
 set -euo pipefail
 
@@ -18,11 +17,10 @@ out="${1:-$root/dist}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
-work="$(mktemp -d)"
+work="/tmp/rime-package"
+rm -rf "$work"
+mkdir -p "$work/rime"
 trap 'rm -rf "$work"' EXIT
-
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/rime-package"
-mkdir -p "$cache" "$work/rime"
 
 echo "下载 rime-ice"
 curl -fsSL --retry 3 \
@@ -38,21 +36,19 @@ cp "$work"/kagiroi/opencc/* "$work/rime/opencc/"
 cp "$work"/kagiroi/kagiroi*.yaml "$work"/kagiroi/kagiroi.ico "$work/rime/"
 mkdir -p "$work/rime/build"
 cp -a "$work"/kagiroi/build/. "$work/rime/build/"
+curl -fsSL --retry 3 https://raw.githubusercontent.com/rimeinn/rime-kagiroi/main/kagiroi_custom_phrases.txt \
+  -o "$work/rime/kagiroi_custom_phrases.txt"
 curl -fsSL --retry 3 https://raw.githubusercontent.com/rimeinn/rime-kagiroi/main/LICENSE \
   -o "$work/rime/LICENSE-kagiroi"
 
-echo "下载语法模型"
-gram="$cache/wanxiang-lts-zh-hans.gram"
-if [ ! -f "$gram" ]; then
-  curl -fL --retry 3 \
-    https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/wanxiang-lts-zh-hans.gram \
-    -o "$gram.tmp"
-  mv "$gram.tmp" "$gram"
-fi
-cp "$gram" "$work/rime/"
+echo "准备语法模型"
+"$here/fetch-grammar.sh" "$work/rime"
 
 echo "应用共用设置"
-"$here/install.sh" --no-local --no-sources "$work/rime"
+for f in "$here/shared"/*.custom.yaml "$here/shared"/*.txt; do
+  [ -f "$f" ] || continue
+  cp -p "$f" "$work/rime/"
+done
 
 rm -rf "$work/rime/sync"
 rm -rf "$work/rime"/.rime-config-backup-*

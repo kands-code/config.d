@@ -1,0 +1,8 @@
+[recipe]
+id = "linux-desktop"
+name = "Linux 桌面配置"
+description = "在桌面配置基础上应用 ibus-rime 平台补丁."
+dependencies = [
+  "./desktop.recipe.toml",
+  "../linux",
+]

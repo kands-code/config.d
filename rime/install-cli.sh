@@ -5,6 +5,7 @@ set -euo pipefail
 
 workspace="${RIME_WORKSPACE:-${XDG_STATE_HOME:-$HOME/.local/state}/rime}"
 bin_dir="${RIME_BIN_DIR:-$workspace/bin}"
+version="${RIME_CLI_VERSION:-latest}"
 
 os="$(uname -s)"
 arch="$(uname -m)"
@@ -23,17 +24,28 @@ Linux/x86_64)
   ;;
 esac
 
+case "$version" in
+latest | v*) ;;
+*) version="v$version" ;;
+esac
+
 if ! command -v curl >/dev/null 2>&1; then
   echo "需要 curl." >&2
   exit 1
 fi
 
-tmp="$(mktemp -d)"
+tmp="/tmp/rime-cli-install"
+rm -rf "$tmp"
+mkdir -p "$tmp/extract" "$bin_dir"
 trap 'rm -rf "$tmp"' EXIT
 
-url="https://github.com/lotem/rime-cli/releases/latest/download/${asset}"
-mkdir -p "$tmp/extract" "$bin_dir"
-curl -fsSL "$url" -o "$tmp/$asset"
+if [ "$version" = "latest" ]; then
+  url="https://github.com/lotem/rime-cli/releases/latest/download/${asset}"
+else
+  url="https://github.com/lotem/rime-cli/releases/download/${version}/${asset}"
+fi
+
+curl -fsSL --retry 3 "$url" -o "$tmp/$asset"
 tar -xzf "$tmp/$asset" -C "$tmp/extract"
 
 if [ "$os" = "Darwin" ]; then

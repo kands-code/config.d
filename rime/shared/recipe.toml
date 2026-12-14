@@ -1,0 +1,8 @@
+[recipe]
+id = "shared-patches"
+name = "共用配置补丁"
+description = "macOS, Linux 与 Android 共用的 patch 与自定义短语."
+
+[install]
+source = ["*.custom.yaml"]
+assets = ["custom_phrase_double.txt"]

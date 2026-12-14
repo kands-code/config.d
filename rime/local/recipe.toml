@@ -1,0 +1,8 @@
+[recipe]
+id = "local-overrides"
+name = "本机配置覆盖"
+description = "本机专用的 patch, 不参与跨机同步."
+
+[install]
+source = ["*"]
+exclude = ["recipe.toml"]

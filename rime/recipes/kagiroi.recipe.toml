@@ -4,6 +4,5 @@ name = "カギロイ"
 source = "rimeinn/rime-kagiroi"
 
 [install]
-source = ["kagiroi*.yaml", "kagiroi*.txt"]
-assets = ["lua/**", "opencc/**", "kagiroi.ico"]
-exclude = ["recipe.yaml", "README*.md", "LICENSE*"]
+source = ["kagiroi*.yaml"]
+assets = ["lua/**", "opencc/**", "kagiroi.ico", "kagiroi_custom_phrases.txt"]

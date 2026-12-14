@@ -1,0 +1,7 @@
+[recipe]
+id = "linux-patches"
+name = "Linux 平台补丁"
+description = "ibus-rime 平台补丁."
+
+[install]
+source = ["*.custom.yaml"]

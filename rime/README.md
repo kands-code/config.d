@@ -2,31 +2,28 @@
 
 雾凇拼音小鹤双拼与カギロイ日文罗马字输入的个人配置, 在 macOS, Linux 与 Android 之间同步.
 
-macOS 与 Linux 使用 rime-cli 安装方案本体, 词库与模型. Android 使用 `package.sh` 的产物.
-rime-cli 的 workspace 位于 `~/.local/state/rime`, 二进制位于 `~/.local/state/rime/bin`.
+macOS 与 Linux 使用 rime-cli 就地安装到输入法用户目录. Android 使用 `package.sh` 生成的 `rime.zip`.
+rime-cli 的工作区位于 `~/.local/state/rime`, 二进制位于 `~/.local/state/rime/bin`.
 
 ## 目录
 
 ```text
 rime/install-cli.sh          # 安装或更新 rime-cli
-rime/install.sh              # 同步工作区与配置到 Rime 目录
+rime/install.sh              # 就地安装桌面端配置
 rime/fetch-grammar.sh        # 下载万象 LTS 语法模型
 rime/package.sh              # 组装 Android 分发包
+rime/recipes/desktop.recipe.toml
+rime/recipes/linux.recipe.toml
 rime/recipes/rime-ice.recipe.toml
 rime/recipes/kagiroi.recipe.toml
-rime/recipes/desktop.recipe.toml
-rime/shared/default.custom.yaml
-rime/shared/double_pinyin_flypy.custom.yaml
-rime/shared/melt_eng.custom.yaml
-rime/shared/radical_pinyin.custom.yaml
-rime/shared/custom_phrase_double.txt
-rime/linux/ibus_rime.custom.yaml
+rime/shared/                 # 跨平台 patch 与自定义短语
+rime/linux/                  # Linux 平台 patch
 rime/local/                  # 本机专用覆盖
 ```
 
-`shared/` 只包含 custom patch, 不包含 `default.yaml`, `*.schema.yaml`, 词库或 `build/`.
-`linux/` 只在 Linux 目标应用.
-`install.sh` 同步 `$RIME_WORKSPACE/src` 与 `$RIME_WORKSPACE/stage`, 不含 `build/`.
+`shared/`, `linux/` 与 `local/` 各自包含 `recipe.toml`, 由 rime-cli 作为本地配方安装.
+补丁在安装时写入输入法用户目录.
+`local/` 中的文件不参与跨机同步.
 
 ## 环境
 
@@ -40,7 +37,10 @@ RIME_FRONTEND=ibus-rime
 ```
 
 macOS 的 `RIME_FRONTEND` 为 `squirrel`.
-`RIME_NO_MODIFY_PATH=1` 阻止安装脚本写入 shell 配置. 新变量在重新打开终端后生效.
+`RIME_NO_MODIFY_PATH=1` 阻止官方安装脚本写入 shell 配置. 新变量在重新打开终端后生效.
+
+`rime install` 在设置 `RIME_FRONTEND` 或传入 `--frontend` 时直接写入输入法用户目录.
+`install.sh` 总是显式传入前端名称, 因此不受当前 shell 中 `RIME_FRONTEND` 的影响.
 
 ## 当前配置
 
@@ -66,9 +66,12 @@ macOS 的 `RIME_FRONTEND` 为 `squirrel`.
 
 ## 配方
 
-`desktop.recipe.toml` 依赖 `rime-ice.recipe.toml` 与 `kagiroi.recipe.toml`.
-`rime-ice.recipe.toml` 声明顶层配置, `cn_dicts/`, `en_dicts/`, `opencc/` 与 `lua/`.
-`kagiroi.recipe.toml` 声明方案文件与 `kagiroi.ico`.
+`desktop.recipe.toml` 依赖 `rime-ice.recipe.toml`, `kagiroi.recipe.toml`, `../shared` 与 `../local`.
+`linux.recipe.toml` 在桌面配方基础上追加 `../linux`.
+
+`rime-ice.recipe.toml` 声明顶层配置, `cn_dicts/`, `en_dicts/`, `opencc/`, `lua/` 与 `custom_phrase.txt`.
+`kagiroi.recipe.toml` 声明方案文件, `lua/`, `opencc/`, `kagiroi.ico` 与 `kagiroi_custom_phrases.txt`.
+`custom_phrase.txt`, `custom_phrase_double.txt` 与 `kagiroi_custom_phrases.txt` 属于运行时资源, 由 rime-cli 安装到输入法用户目录.
 
 ## 安装
 
@@ -78,11 +81,10 @@ macOS 的 `RIME_FRONTEND` 为 `squirrel`.
 
 ```bash
 ./rime/install-cli.sh
-rime install ./rime/recipes/desktop.recipe.toml
-./rime/fetch-grammar.sh "$HOME/Library/Rime"
 ./rime/install.sh macos
-"/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel" --reload
 ```
+
+`install.sh` 依次准备语法模型, 调用 `rime install` 就地安装, 移除 `squirrel.yaml` 并备份, 最后触发 Squirrel 重新部署.
 
 ### Linux
 
@@ -90,14 +92,10 @@ rime install ./rime/recipes/desktop.recipe.toml
 
 ```bash
 ./rime/install-cli.sh
-rime install ./rime/recipes/desktop.recipe.toml
-./rime/fetch-grammar.sh "$HOME/.config/ibus/rime"
 ./rime/install.sh linux
-ibus-daemon -drx
 ```
 
-`ibus-daemon -drx` 重启输入法并重新加载配置. 也可以在 IBus 菜单中执行 Deploy.
-候选数量由 `shared/default.custom.yaml` 的 `menu/page_size` 控制. 竖排候选由 `linux/ibus_rime.custom.yaml` 的 `style/horizontal` 控制.
+Linux 使用 `linux.recipe.toml`, 安装后强制重建 `build/ibus_rime.yaml` 并执行 `ibus-daemon -drx`.
 
 ### Android
 
@@ -107,28 +105,36 @@ ibus-daemon -drx
 
 Android 端需支持 Lua 与 octagram, 万象 LTS 语法模型可直接使用.
 
+## 迁移
+
+从旧 workspace 模式迁移到就地安装时执行一次:
+
+```bash
+./rime/install.sh macos --force
+```
+
+Linux 将 `macos` 换成 `linux`.
+`--force` 允许覆盖未记录在 `installed.toml` 中的旧文件.
+迁移完成后可以删除 `$RIME_WORKSPACE/src` 与 `$RIME_WORKSPACE/stage`.
+
 ## 更新
 
 ```bash
 ./rime/install-cli.sh
-rime install ./rime/recipes/desktop.recipe.toml
 ./rime/install.sh macos
-"/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel" --reload
 ```
 
-Linux 将 `macos` 换成 `linux`, 并执行 `ibus-daemon -drx`.
+Linux 将 `macos` 换成 `linux`.
 
-rime-cli 不改动 `*.custom.yaml`. 方案包更新后重新执行 `install.sh`, 再让前端重新部署.
-`fetch-grammar.sh` 只在缓存缺失时下载 373 MB 的 `wanxiang-lts-zh-hans.gram`.
+`install.sh` 会重新安装方案包与本地配方. rime-cli 不改动 `*.custom.yaml`; 本仓库的 patch 由 `shared/`, `linux/` 与 `local/` 配方提供.
+`fetch-grammar.sh` 在缓存与目标目录都缺少模型时下载 373 MB 的 `wanxiang-lts-zh-hans.gram`. 目标文件内容不同时才会复制.
 
 Android 更新时重新下载 `rime.zip`, 删除旧的 `kagiroi*.dict.yaml` 与 `build/`, 覆盖解压后重新部署.
 保留用户目录中的 `installation.yaml`, `*.userdb/` 与 `sync/`.
 
 ## 打包
 
-`package.sh` 组装 Android 分发包,
-内容包括 rime-ice 的全部方案与词库, カギロイ 的预编译文件, 万象 LTS 语法模型,
-以及 `shared/` 中的 patch.
+`package.sh` 组装 Android 分发包, 内容包括 rime-ice 的全部方案与词库, カギロイ 的预编译文件, 万象 LTS 语法模型, 以及 `shared/` 中的 patch 与短语.
 
 ```bash
 ./rime/package.sh [输出目录]
